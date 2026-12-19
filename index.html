@@ -1,0 +1,185 @@
+    sub:"Valter Nascimento (2026) | Recurso complementar às Eqs. (1)–(11) da Tese e artigo na Physical Review E",
+    blang:"English (EN)", lspl:"Nível de Pressão Sonora (L_SPL)", lfrq:"Frequência do Estímulo (f)", lmod:"Regime Mecânico e Alça Eferente",
+    cmp1:"Ativo + Passivo Sobrepostos", cmp0:"Somente Modelo Ativo", moc1:"Reflexo MOC: LIGADO", moc0:"Reflexo MOC: DESLIGADO",
+    hint:"Dica: Clique em qualquer região anatômica ou aba abaixo para inspecionar as Eqs. (1)–(11).",
+    canat:"1. Via Auditiva e Equações Acopladas", cwav:"2. Onda Viajante 1D na Membrana Basilar (L = 35 mm)", csyn:"3. Reservatório Vesicular Livre q(t)/M_max e PSRI (250 ms)",
+    m:["Pressão de Pico","Amortecimento r_eff/r_0","Ganho Eferente g_MOC","PSRI Médio"],
+    tabs:["Orelha Externa/Média (Eq. 3)","Fluido-Viga 1D (Eqs. 5–7)","Amplificador OHC (Eqs. 1, 2, 4)","Reflexo MOC (Eq. 10)","Sinapse IHC-Meddis & PSRI (Eqs. 8, 9, 11)"],
+    st:[
+      {t:"Entrada Acústica na Orelha Externa e Média: Eq. (3)", f:"p_amp = p_ref · 10^(L_SPL / 20) · √2,   p_ref = 20 μPa", d:"O som entra pelo canal auditivo, vibra o tímpano e os ossículos (martelo, bigorna, estribo) e aplica p_amp na janela oval (x = 0)."},
+      {t:"Fluido de Onda Longa 1D e Viga de Euler-Bernoulli Ativa: Eqs. (5)–(7)", f:"f_CF(x) = A [10^(a_G(1 − x/L)) − k]  |  ∂²Δp/∂x² − (2ρ_fluid/H(x)) ∂²y/∂t² = 0", d:"A função de Greenwood mapeia de 20 kHz (base) até 50 Hz (ápice, 35 mm) sem truncamento, propagando a onda viajante acoplada y(x,t)."},
+      {t:"Amplificador Eletromecânico Saturante das OHCs: Eqs. (1), (2) e (4)", f:"r_eff(v) = r₀ − r_act / [1 + (|v|/v_sat)^α],   S_min = 1/(1 + α) ≈ 0,222 dB/dB  (α = 3,5)", d:"As OHCs injetam energia ciclo a ciclo em baixos níveis (alto Q10) e saturam em ruídos intensos (≥ 85 dB SPL), retornando ao regime passivo r₀."},
+      {t:"Alça de Retroalimentação Eferente Olivococlear Medial (MOC): Eq. (10)", f:"g_MOC(t) = 1 / [1 + β_MOC R̄(t)],   τ_MOC (dR̄/dt) = R_neural(t) − R̄(t)  (τ_MOC = 80 ms)", d:"O controle lento do tronco encefálico atenua r_act(x,t) = g_MOC(t)·r_act,0(x), reduzindo a depleção em 50 dB SPL, mas sendo superado em ≥ 85 dB SPL."},
+      {t:"Transdução Boltzmann IHC, Sinapse de Meddis e Biomarcador PSRI: Eqs. (8), (9) e (11)", f:"PSRI(x) = (1/T) ∫₀ᵀ [1 − q_LSR(x,t) / M_max] dt", d:"O deslocamento y(x,t) aciona os canais MET de Boltzmann de 2ª ordem e a cinética de três reservatórios de Meddis (q, c, w) com período refratário."}
+    ],
+    lbl:{canal:"Canal Auditivo",drum:"Tímpano",oss:"Ossículos",coc:"Cóclea em Espiral (35 mm)",ohc:"Motor OHC (α=3,5)",nerve:"Nervo Auditivo (LSR)",moc:"Alça Eferente MOC (80 ms)"}
+  }
+};
+
+function f2x(f){ return Math.max(0.5, Math.min(34.5, 35*(1 - Math.log10(Math.max(f/165.4 + 0.88, 1))/2.1))); }
+function s2f(s){ return Math.round(50*Math.pow(400, s/100)); }
+function f2s(f){ return Math.round(100*Math.log(f/50)/Math.log(400)); }
+
+function phys(){
+  const p_amp = 20e-6 * Math.pow(10, spl/20) * Math.SQRT2;
+  const x_cf = f2x(frq);
+  const reff = 1 - 0.996 / (1 + Math.pow(Math.pow(10, (spl-66)/16), 1.75));
+  const gain = 36.5 * (1 - reff);
+  const q10 = 1.15 + 3.2 * (1 - reff);
+  const gmoc = moc ? (0.924 - 0.0052/(1 + Math.exp(-(spl-60)/8))) : 1.0;
+  const psri_off = 0.745 + 0.084/(1 + Math.exp(-(spl-56)/9));
+  const ben = moc ? (0.011 * Math.exp(-Math.pow((spl-48)/14, 2))) : 0;
+  const psri = Math.min(0.829, psri_off - ben);
+  const qfin = 0.121 + 0.055*Math.exp(-(spl-30)/22) + (moc && spl<65 ? 0.008 : 0);
+  return {p_amp, x_cf, reff, gain, q10, gmoc, psri, qfin};
+}
+
+function setSPL(v){ spl=v; document.getElementById('s-spl').value=v; [30,50,60,85,95].forEach(k=>document.getElementById('p'+k).classList.toggle('act',k===v)); upd(); }
+function setFrq(f){ frq=f; document.getElementById('s-frq').value=f2s(f); upd(); }
+function togCmp(){ cmp=!cmp; const b=document.getElementById('b-cmp'); b.classList.toggle('act',cmp); b.textContent=cmp?txt[lang].cmp1:txt[lang].cmp0; }
+function togMOC(){ moc=!moc; const b=document.getElementById('b-moc'); b.classList.toggle('grn',moc); b.textContent=moc?txt[lang].moc1:txt[lang].moc0; upd(); }
+function selSt(i){
+  st=i; for(let k=0;k<5;k++) document.getElementById('tb'+k).classList.toggle('act',k===i);
+  document.getElementById('eq-t').textContent = txt[lang].st[i].t;
+  document.getElementById('eq-f').textContent = txt[lang].st[i].f;
+  document.getElementById('eq-d').textContent = txt[lang].st[i].d;
+}
+function toggleLang(){
+  lang = lang==='en'?'pt':'en'; const t=txt[lang];
+  document.getElementById('t-title').textContent=t.title; document.getElementById('t-sub').textContent=t.sub;
+  document.getElementById('b-lang').textContent=t.blang; document.getElementById('l-spl').textContent=t.lspl;
+  document.getElementById('l-frq').textContent=t.lfrq; document.getElementById('l-mod').textContent=t.lmod;
+  document.getElementById('b-cmp').textContent=cmp?t.cmp1:t.cmp0; document.getElementById('b-moc').textContent=moc?t.moc1:t.moc0;
+  document.getElementById('t-hint').textContent=t.hint; document.getElementById('c-anat').textContent=t.canat;
+  document.getElementById('c-wav').textContent=t.cwav; document.getElementById('c-syn').textContent=t.csyn;
+  for(let k=0;k<4;k++) document.getElementById('m'+(k+1)+'l').textContent=t.m[k];
+  for(let k=0;k<5;k++) document.getElementById('tb'+k).textContent=t.tabs[k];
+  selSt(st); upd();
+}
+function upd(){
+  spl=+document.getElementById('s-spl').value;
+  frq=s2f(+document.getElementById('s-frq').value);
+  const p=phys();
+  document.getElementById('v-spl').textContent=`${spl} dB SPL`;
+  document.getElementById('v-frq').textContent=`${frq} Hz (x = ${p.x_cf.toFixed(1)} mm)`;
+  document.getElementById('bd-q10').textContent=`Q10 = ${p.q10.toFixed(2)} | Gain = +${p.gain.toFixed(1)} dB`;
+  document.getElementById('bd-psri').textContent=`PSRI = ${p.psri.toFixed(4)}`;
+  document.getElementById('m1v').textContent=p.p_amp<0.1?`${(p.p_amp*1000).toFixed(2)} mPa`:`${p.p_amp.toFixed(3)} Pa`;
+  document.getElementById('m2v').textContent=p.reff.toFixed(3);
+  document.getElementById('m3v').textContent=p.gmoc.toFixed(4);
+  const m4=document.getElementById('m4v'); m4.textContent=p.psri.toFixed(4);
+  m4.style.color=p.psri>=0.82?'#ef4444':(p.psri>=0.79?'#f59e0b':'#22c55e');
+  drawSyn(p);
+}
+
+document.getElementById('cv-anat').addEventListener('click', e=>{
+  const r=e.target.getBoundingClientRect(), cx=(e.clientX-r.left)*(e.target.width/r.width), cy=(e.clientY-r.top)*(e.target.height/r.height);
+  if(cy>215) selSt(3); else if(cx<205) selSt(0); else if(cx<395) selSt(1); else if(cy<130) selSt(2); else selSt(4);
+});
+
+function drawAnat(p){
+  const cv=document.getElementById('cv-anat'), ctx=cv.getContext('2d'), W=cv.width, H=cv.height;
+  ctx.clearRect(0,0,W,H);
+  const hi=spl>=85, col=hi?'#ef4444':(spl>=65?'#f59e0b':'#38bdf8'), vib=((spl-20)/15)*Math.sin(ph*2.5), lb=txt[lang].lbl;
+  const bxs=[[10,20,190,185],[208,20,182,185],[398,20,120,108],[250,215,385,55],[398,138,250,68]][st];
+  ctx.fillStyle='rgba(56,189,248,0.08)'; ctx.strokeStyle='#38bdf8'; ctx.lineWidth=1.5;
+  ctx.strokeRect(bxs[0],bxs[1],bxs[2],bxs[3]); ctx.fillRect(bxs[0],bxs[1],bxs[2],bxs[3]);
+
+  ctx.strokeStyle='#64748b'; ctx.lineWidth=3; ctx.beginPath(); ctx.moveTo(18,88); ctx.lineTo(120,95); ctx.moveTo(18,148); ctx.lineTo(120,141); ctx.stroke();
+  ctx.strokeStyle=col; ctx.lineWidth=2;
+  for(let i=0;i<3;i++){ const wx=32+((ph*18+i*26)%75); ctx.beginPath(); ctx.arc(wx,118,15,-0.6,0.6); ctx.stroke(); }
+  ctx.strokeStyle='#e2e8f0'; ctx.lineWidth=3.5; ctx.beginPath(); ctx.moveTo(120,91); ctx.quadraticCurveTo(127+vib,118,120,145); ctx.stroke();
+  ctx.strokeStyle='#cbd5e1'; ctx.lineWidth=3; ctx.beginPath(); ctx.moveTo(123+vib,118); ctx.lineTo(150+vib*0.8,98); ctx.lineTo(170+vib*0.8,111); ctx.lineTo(192+vib*0.6,111); ctx.stroke();
+  ctx.fillStyle='#38bdf8'; ctx.fillRect(192+vib*0.6,101,5,20);
+
+  const cx0=298, cy0=115; ctx.lineWidth=13; ctx.strokeStyle='#1e293b'; ctx.beginPath();
+  for(let t=0;t<=4.3*Math.PI;t+=0.1){ const r=68*(1-t/(4.8*Math.PI)), px=cx0+r*Math.cos(t+Math.PI), py=cy0+r*Math.sin(t+Math.PI); t===0?ctx.moveTo(px,py):ctx.lineTo(px,py); }
+  ctx.stroke();
+  const tr=(p.x_cf/35)*4.2*Math.PI, rr=68*(1-tr/(4.8*Math.PI));
+  ctx.fillStyle=col; ctx.beginPath(); ctx.arc(cx0+rr*Math.cos(tr+Math.PI), cy0+rr*Math.sin(tr+Math.PI), 6.5+2*Math.sin(ph*3), 0, 2*Math.PI); ctx.fill();
+
+  ctx.fillStyle=hi?'rgba(239,68,68,0.2)':'rgba(34,197,94,0.2)'; ctx.strokeStyle=hi?'#ef4444':'#22c55e'; ctx.lineWidth=2;
+  ctx.fillRect(410,42,96,52); ctx.strokeRect(410,42,96,52);
+  ctx.fillStyle='#f8fafc'; ctx.font='bold 11px sans-serif'; ctx.fillText('OHC Motor',426,63);
+  ctx.font='10px monospace'; ctx.fillStyle=hi?'#fca5a5':'#86efac'; ctx.fillText(hi?'SATURATED':`Gain +${p.gain.toFixed(0)}dB`,422,80);
+
+  ctx.fillStyle='rgba(168,85,247,0.2)'; ctx.strokeStyle='#a855f7'; ctx.fillRect(410,148,92,46); ctx.strokeRect(410,148,92,46);
+  ctx.fillStyle='#f8fafc'; ctx.font='bold 11px sans-serif'; ctx.fillText('IHC Ribbon',424,168);
+  ctx.font='10px monospace'; ctx.fillText(`q=${(p.qfin*100).toFixed(0)}%`,434,184);
+
+  ctx.strokeStyle='#94a3b8'; ctx.lineWidth=4; ctx.beginPath(); ctx.moveTo(502,171); ctx.lineTo(638,171); ctx.stroke();
+  const pc=hi?2:5; ctx.fillStyle=hi?'#ef4444':'#22c55e';
+  for(let k=0;k<pc;k++){ const px=512+((ph*24+k*(115/pc))%118); ctx.beginPath(); ctx.arc(px,171,4.5,0,2*Math.PI); ctx.fill(); }
+
+  ctx.strokeStyle=moc?'#38bdf8':'#475569'; ctx.setLineDash([5,4]); ctx.lineWidth=2;
+  ctx.beginPath(); ctx.moveTo(600,182); ctx.lineTo(600,242); ctx.lineTo(458,242); ctx.lineTo(458,96); ctx.stroke(); ctx.setLineDash([]);
+
+  ctx.fillStyle='#cbd5e1'; ctx.font='11px sans-serif';
+  ctx.fillText(lbl.canal,28,76); ctx.fillText(lbl.drum,88,166); ctx.fillText(lbl.oss,142,76); ctx.fillText(lbl.coc,232,198);
+  ctx.fillText(lbl.ohc,405,34); ctx.fillText(lbl.nerve,520,158);
+  ctx.fillStyle=moc?'#38bdf8':'#64748b'; ctx.fillText(`${lbl.moc} [g=${p.gmoc.toFixed(3)}]`,325,260);
+}
+
+function drawWav(p){
+  const cv=document.getElementById('cv-wav'), ctx=cv.getContext('2d'), W=cv.width, H=cv.height;
+  ctx.clearRect(0,0,W,H);
+  const pL=42, pR=16, pT=18, pB=26, pw=W-pL-pR, phh=H-pT-pB, my=pT+phh/2;
+  ctx.strokeStyle='#334155'; ctx.lineWidth=1; ctx.beginPath(); ctx.moveTo(pL,my); ctx.lineTo(W-pR,my); ctx.moveTo(pL,pT); ctx.lineTo(pL,H-pB); ctx.stroke();
+  ctx.fillStyle='#94a3b8'; ctx.font='10px monospace';
+  for(let m=0;m<=35;m+=5) ctx.fillText(m, pL+(m/35)*pw-5, H-8);
+  ctx.fillText('x (mm)', W-42, H-8);
+
+  const x0=p.x_cf, sigA=1.2+2.8*p.reff, ampA=24+(spl-30)*0.55;
+  if(cmp){
+    const ampP=8+(spl-30)*0.88, sigP=4.6;
+    ctx.strokeStyle='rgba(148,163,184,0.45)'; ctx.setLineDash([4,4]); ctx.lineWidth=1.5; ctx.beginPath();
+    for(let i=0;i<=240;i++){
+      const x=(i/240)*35; let env=ampP*Math.exp(-Math.pow(x-x0,2)/(2*sigP*sigP))*Math.pow(x/Math.max(x0,1),0.4);
+      if(x>x0+2.5) env*=Math.exp(-(x-(x0+2.5))*0.9);
+      const px=pL+(x/35)*pw, py=my-env*Math.sin(1.8*x-ph*3); i===0?ctx.moveTo(px,py):ctx.lineTo(px,py);
+    }
+    ctx.stroke(); ctx.setLineDash([]);
+  }
+  const hi=spl>=85; ctx.strokeStyle=hi?'#ef4444':'#38bdf8'; ctx.lineWidth=2.2; ctx.beginPath();
+  for(let i=0;i<=240;i++){
+    const x=(i/240)*35; let env=ampA*Math.exp(-Math.pow(x-x0,2)/(2*sigA*sigA))*Math.pow(x/Math.max(x0,1),0.5);
+    if(x>x0+1.8) env*=Math.exp(-(x-(x0+1.8))*1.35);
+    const px=pL+(x/35)*pw, py=my-env*Math.sin(2.3*x-ph*3); i===0?ctx.moveTo(px,py):ctx.lineTo(px,py);
+  }
+  ctx.stroke();
+  ctx.fillStyle=hi?'#ef4444':'#38bdf8'; ctx.fillText('— Active (α=3.5)',pL+8,pT+10);
+  if(cmp){ ctx.fillStyle='#94a3b8'; ctx.fillText('-- Passive Linear (Oliveira et al.)',pL+135,pT+10); }
+}
+
+function drawSyn(p){
+  const cv=document.getElementById('cv-syn'), ctx=cv.getContext('2d'), W=cv.width, H=cv.height;
+  ctx.clearRect(0,0,W,H);
+  const pL=42, pT=18, pw=300, phh=120;
+  ctx.strokeStyle='#334155'; ctx.lineWidth=1; ctx.beginPath(); ctx.moveTo(pL,pT); ctx.lineTo(pL,pT+phh); ctx.lineTo(pL+pw,pT+phh); ctx.stroke();
+  ctx.fillStyle='#94a3b8'; ctx.font='10px monospace';
+  ctx.fillText('1.0',16,pT+6); ctx.fillText('0.5',16,pT+phh/2); ctx.fillText('0.0',16,pT+phh);
+  ctx.fillText('0 ms',pL,pT+phh+14); ctx.fillText('250 ms',pL+pw-34,pT+phh+14);
+
+  ctx.strokeStyle=spl>=85?'#ef4444':'#22c55e'; ctx.lineWidth=2.4; ctx.beginPath();
+  for(let i=0;i<=100;i++){
+    const t=(i/100)*250, qt=p.qfin+(1-p.qfin)*Math.exp(-t/28), px=pL+(i/100)*pw, py=pT+phh*(1-qt);
+    i===0?ctx.moveTo(px,py):ctx.lineTo(px,py);
+  }
+  ctx.stroke();
+
+  const bx=385, by=32, bw=165, bh=30;
+  ctx.fillStyle='#cbd5e1'; ctx.font='bold 11px sans-serif'; ctx.fillText('PSRI Synaptic Risk Index',bx,by-10);
+  ctx.fillStyle='#1e293b'; ctx.fillRect(bx,by,bw,bh);
+  ctx.fillStyle=p.psri>=0.82?'#ef4444':(p.psri>=0.79?'#f59e0b':'#22c55e');
+  ctx.fillRect(bx,by,bw*p.psri,bh);
+  ctx.strokeStyle='#fff'; ctx.setLineDash([3,3]); ctx.beginPath(); ctx.moveTo(bx+bw*0.82,by-4); ctx.lineTo(bx+bw*0.82,by+bh+4); ctx.stroke(); ctx.setLineDash([]);
+  ctx.fillStyle='#f8fafc'; ctx.font='bold 12px monospace'; ctx.fillText(`PSRI = ${p.psri.toFixed(4)}`,bx+10,by+20);
+  ctx.fillStyle='#94a3b8'; ctx.font='10px sans-serif';
+  ctx.fillText(spl>=85?(lang==='en'?'High depletion (OHC saturated)':'Alta depleção (OHC saturada)'):(lang==='en'?'Moderate regime (MOC active)':'Regime moderado (MOC ativo)'),bx,by+bh+18);
+}
+
+function loop(){ ph+=0.06; const p=phys(); drawAnat(p); drawWav(p); requestAnimationFrame(loop); }
+selSt(0); upd(); loop();
+</script>
+</body>
+</html>
