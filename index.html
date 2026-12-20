@@ -5,28 +5,38 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Active Nonlinear Cochlear Mechanics & PSRI Simulator</title>
 <style>
-  body { font-family: Arial, sans-serif; background: #0b1120; color: #e2e8f0; margin: 0; padding: 15px; }
-  .wrap { max-width: 1320px; margin: auto; }
-  .box { background: #131c31; border: 1px solid #24324d; border-radius: 10px; padding: 14px; margin-bottom: 14px; }
+  body { font-family: system-ui, -apple-system, Arial, sans-serif; background: #0f172a; color: #e2e8f0; margin: 0; padding: 14px; }
+  .wrap { max-width: 1360px; margin: auto; }
+  .box { background: #1e293b; border: 1px solid #334155; border-radius: 12px; padding: 14px; margin-bottom: 14px; }
   .top { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
   h1 { font-size: 18px; margin: 0; color: #f8fafc; }
   .sub { font-size: 12px; color: #94a3b8; margin-top: 4px; }
+  .sub a { color: #38bdf8; text-decoration: none; font-weight: 600; }
   .ctrls { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
-  .btn { background: #1e293b; color: #e2e8f0; border: 1px solid #334155; padding: 6px 10px; border-radius: 6px; cursor: pointer; font-size: 12px; font-weight: bold; }
+  .btn { background: #0f172a; color: #e2e8f0; border: 1px solid #475569; padding: 6px 10px; border-radius: 6px; cursor: pointer; font-size: 12px; font-weight: 600; }
+  .btn:hover { border-color: #38bdf8; }
   .btn.act { background: #38bdf8; color: #0f172a; border-color: #38bdf8; }
   .btn.grn { background: #14532d; color: #86efac; border-color: #22c55e; }
-  .grid { display: grid; grid-template-columns: 1.15fr 1fr; gap: 14px; }
-  @media(max-width: 950px) { .grid { grid-template-columns: 1fr; } }
-  canvas { width: 100%; background: #090e1a; border: 1px solid #1e293b; border-radius: 8px; display: block; }
-  .eq { background: #090e1a; border-left: 4px solid #38bdf8; padding: 10px; border-radius: 6px; margin-top: 8px; }
-  .eq-t { color: #38bdf8; font-weight: bold; font-size: 13px; }
-  .eq-f { font-family: Georgia, serif; font-size: 15px; color: #fff; margin: 5px 0; }
-  .eq-d { font-size: 12px; color: #cbd5e1; }
-  .mets { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 10px; }
-  .met { background: #090e1a; border: 1px solid #1e293b; border-radius: 6px; padding: 8px; text-align: center; }
-  .met small { color: #94a3b8; font-size: 11px; display: block; }
-  .met b { font-family: monospace; font-size: 14px; color: #f8fafc; }
-  input[type=range] { width: 100%; accent-color: #38bdf8; }
+  .grid { display: grid; grid-template-columns: 1.2fr 1fr; gap: 14px; }
+  @media(max-width: 980px) { .grid { grid-template-columns: 1fr; } }
+  .anat-card { background: #ffffff; color: #1e293b; border-radius: 10px; overflow: hidden; border: 1px solid #cbd5e1; }
+  .anat-foot { background: #f1f5f9; border-top: 1px solid #cbd5e1; padding: 12px 16px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
+  .anat-info-t { font-weight: bold; font-size: 14px; color: #0f172a; display: flex; align-items: center; gap: 8px; }
+  .dot-ind { width: 10px; height: 10px; border-radius: 50%; background: #2563eb; display: inline-block; }
+  .anat-info-d { font-size: 12.5px; color: #475569; margin-top: 3px; }
+  .anat-eq-box { text-align: right; font-family: monospace; }
+  .anat-eq-main { background: #e2e8f0; padding: 5px 10px; border-radius: 6px; font-size: 13px; font-weight: bold; color: #0f172a; }
+  .anat-eq-sub { font-size: 12px; color: #334155; margin-top: 4px; font-weight: 600; }
+  canvas { width: 100%; display: block; }
+  .dark-cv { background: #090e1a; border-radius: 8px; border: 1px solid #334155; }
+  .eq-panel { background: #0f172a; border-left: 4px solid #38bdf8; padding: 10px 12px; border-radius: 6px; margin-top: 10px; }
+  .eq-p { font-family: monospace; font-size: 11.5px; color: #7dd3fc; }
+  .mets { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 10px; }
+  @media(min-width: 640px) { .mets { grid-template-columns: repeat(4, 1fr); } }
+  .met { background: #0f172a; border: 1px solid #334155; border-radius: 6px; padding: 8px 6px; text-align: center; }
+  .met-lbl { color: #94a3b8; font-size: 11px; display: block; margin-bottom: 3px; }
+  .met-val { font-family: monospace; font-size: 13.5px; font-weight: bold; color: #f8fafc; white-space: nowrap; }
+  input[type=range] { width: 100%; accent-color: #38bdf8; cursor: pointer; }
 </style>
 </head>
 <body>
@@ -34,9 +44,9 @@
   <div class="box top">
     <div>
       <h1 id="ht">Active Nonlinear Multiscale Cochlear Mechanics & PSRI Simulator</h1>
-      <div class="sub" id="hs">Valter Nascimento (2026) | Companion to Eqs. (1)-(11) and Physical Review E manuscript</div>
+      <div class="sub" id="hs">Valter Nascimento (2026) | Companion to Eqs. (1)-(11) in <i>Physical Review E</i> &bull; <a href="https://doi.org" target="_blank">DOI: 10.5281/zenodo.25433850</a></div>
     </div>
-    <button class="btn" id="bl" onclick="togLang()">Portugues (PT-BR)</button>
+    <button class="btn" id="bl" onclick="togLang()">Português (PT-BR)</button>
   </div>
 
   <div class="box ctrls">
@@ -55,44 +65,54 @@
     </div>
     <div>
       <div style="display:flex;justify-content:space-between;font-size:13px;font-weight:bold;margin-bottom:5px;">
-        <span id="lf">Stimulus Frequency</span><span id="vf" style="color:#38bdf8;font-family:monospace;">4000 Hz (11.4 mm)</span>
+        <span id="lf">Stimulus Frequency</span><span id="vf" style="color:#38bdf8;font-family:monospace;">1200 Hz (18.9 mm)</span>
       </div>
-      <input type="range" id="rf" min="0" max="100" value="73" oninput="upd()">
+      <input type="range" id="rf" min="0" max="100" value="53" oninput="upd()">
       <div style="display:flex;gap:5px;flex-wrap:wrap;margin-top:6px;">
         <button class="btn" onclick="setF(200)">200 Hz (Apex)</button>
-        <button class="btn" onclick="setF(1000)">1 kHz</button>
+        <button class="btn" onclick="setF(1200)">1.2 kHz</button>
         <button class="btn" onclick="setF(4000)">4 kHz (CF)</button>
         <button class="btn" onclick="setF(12000)">12 kHz (Base)</button>
       </div>
     </div>
     <div>
-      <div style="font-size:13px;font-weight:bold;margin-bottom:6px;" id="lm">Regime & Efferent Loop</div>
+      <div style="font-size:13px;font-weight:bold;margin-bottom:6px;" id="lm">Visual Overlay & Efferent Loop</div>
       <div style="display:flex;gap:6px;">
-        <button class="btn act" id="bc" style="flex:1" onclick="togC()">Active + Passive</button>
+        <button class="btn act" id="bc" style="flex:1" onclick="togC()">Overlay: Active + Passive</button>
         <button class="btn grn" id="bm" style="flex:1" onclick="togM()">MOC Loop: ON</button>
       </div>
-      <div class="sub" id="th" style="margin-top:6px;">Click any stage or tab below to inspect Eqs. (1)-(11).</div>
+      <div class="sub" id="th" style="margin-top:6px;">Click the dots on the ear diagram or tabs below to inspect Eqs. (1)-(11).</div>
     </div>
   </div>
 
   <div class="grid">
     <div class="box">
       <div style="display:flex;justify-content:space-between;font-weight:bold;font-size:14px;margin-bottom:8px;">
-        <span id="ca">1. Auditory Pathway & Coupled Equations</span>
-        <span style="color:#38bdf8;font-size:12px;">Stage 1-3 Active</span>
+        <span id="ca">1. Interactive Auditory Anatomy & Organ of Corti Zoom</span>
+        <span style="color:#38bdf8;font-size:12px;">Click hotspots</span>
       </div>
-      <canvas id="c1" width="640" height="270" style="cursor:pointer"></canvas>
+      <div class="anat-card">
+        <canvas id="c1" width="760" height="310" style="cursor:pointer"></canvas>
+        <div class="anat-foot">
+          <div>
+            <div class="anat-info-t"><span class="dot-ind" id="f-dot"></span><span id="f-title">Ear Canal (Eq. 3)</span></div>
+            <div class="anat-info-d" id="f-desc">Longitudinal acoustic wave in air (v = 343 m/s)</div>
+          </div>
+          <div class="anat-eq-box">
+            <div class="anat-eq-main" id="f-eq">p(x, t) = P0 * cos(k*x - w*t)</div>
+            <div class="anat-eq-sub" id="f-sub">lambda = 28.6 cm | P0 = 0.028 Pa</div>
+          </div>
+        </div>
+      </div>
       <div style="display:flex;gap:5px;flex-wrap:wrap;margin-top:8px;">
-        <button class="btn act" id="t0" onclick="sel(0)">Ear Input (Eq. 3)</button>
-        <button class="btn" id="t1" onclick="sel(1)">1D Fluid-Beam (Eqs. 5-7)</button>
-        <button class="btn" id="t2" onclick="sel(2)">OHC Amp (Eqs. 1,2,4)</button>
-        <button class="btn" id="t3" onclick="sel(3)">MOC Loop (Eq. 10)</button>
-        <button class="btn" id="t4" onclick="sel(4)">IHC-Meddis & PSRI (Eqs. 8,9,11)</button>
+        <button class="btn act" id="t0" onclick="sel(0)">1. Canal (Eq. 3)</button>
+        <button class="btn" id="t1" onclick="sel(1)">2. Tympanum</button>
+        <button class="btn" id="t2" onclick="sel(2)">3. Ossicles</button>
+        <button class="btn" id="t3" onclick="sel(3)">4. OHC Motor (Eqs. 1-7)</button>
+        <button class="btn" id="t4" onclick="sel(4)">5. IHC, MOC & PSRI (Eqs. 8-11)</button>
       </div>
-      <div class="eq">
-        <div class="eq-t" id="et"></div>
-        <div class="eq-f" id="ef"></div>
-        <div class="eq-d" id="ed"></div>
+      <div class="eq-panel">
+        <div class="eq-p" id="ep">Parameters: p_ref = 20 uPa | L_SPL = 60 dB | f = 1200 Hz</div>
       </div>
     </div>
 
@@ -102,69 +122,71 @@
           <span id="cw">2. 1D Basilar Membrane Traveling Wave (35 mm)</span>
           <span id="bq" style="color:#38bdf8;font-size:12px;">Q10 = 2.86</span>
         </div>
-        <canvas id="c2" width="560" height="175"></canvas>
+        <canvas id="c2" class="dark-cv" width="560" height="190"></canvas>
       </div>
       <div class="box" style="margin-bottom:0">
         <div style="display:flex;justify-content:space-between;font-weight:bold;font-size:14px;margin-bottom:8px;">
           <span id="cs">3. Meddis LSR Vesicle Pool q(t)/M_max & PSRI</span>
           <span id="bp" style="color:#38bdf8;font-size:12px;">PSRI = 0.7950</span>
         </div>
-        <canvas id="c3" width="560" height="155"></canvas>
+        <canvas id="c3" class="dark-cv" width="560" height="175"></canvas>
         <div class="mets">
-          <div class="met"><small id="m1l">Peak Pressure</small><b id="m1v">28.28 mPa</b></div>
-          <div class="met"><small id="m2l">r_eff / r_0</small><b id="m2v">0.285</b></div>
-          <div class="met"><small id="m3l">MOC Gain</small><b id="m3v">0.9200</b></div>
-          <div class="met"><small id="m4l">Mean PSRI</small><b id="m4v">0.7950</b></div>
+          <div class="met"><span class="met-lbl" id="m1l">Peak Pressure:</span><span class="met-val" id="m1v">28.28 mPa</span></div>
+          <div class="met"><span class="met-lbl" id="m2l">r_eff / r_0:</span><span class="met-val" id="m2v">0.285</span></div>
+          <div class="met"><span class="met-lbl" id="m3l">MOC Gain:</span><span class="met-val" id="m3v">0.9200</span></div>
+          <div class="met"><span class="met-lbl" id="m4l">Mean PSRI:</span><span class="met-val" id="m4v">0.7950</span></div>
         </div>
       </div>
     </div>
   </div>
 </div>
-
 <script>
-var lang='en', spl=60, frq=4000, cmp=true, moc=true, st=0, ph=0;
+var lang='en', spl=60, frq=1200, cmp=true, moc=true, st=0, ph=0;
 var D = {
   en: {
     ht:"Active Nonlinear Multiscale Cochlear Mechanics & PSRI Simulator",
-    hs:"Valter Nascimento (2026) | Companion to Eqs. (1)-(11) and Physical Review E manuscript",
-    bl:"Portugues (PT-BR)", ls:"Sound Pressure Level", lf:"Stimulus Frequency", lm:"Regime & Efferent Loop",
-    c1:"Active + Passive", c0:"Active Only", m1:"MOC Loop: ON", m0:"MOC Loop: OFF",
-    th:"Click any stage or tab below to inspect Eqs. (1)-(11).",
-    ca:"1. Auditory Pathway & Coupled Equations", cw:"2. 1D Basilar Membrane Traveling Wave (35 mm)", cs:"3. Meddis LSR Vesicle Pool q(t)/M_max & PSRI",
-    ml:["Peak Pressure","r_eff / r_0","MOC Gain","Mean PSRI"],
-    tb:["Ear Input (Eq. 3)","1D Fluid-Beam (Eqs. 5-7)","OHC Amp (Eqs. 1,2,4)","MOC Loop (Eq. 10)","IHC-Meddis & PSRI (Eqs. 8,9,11)"],
+    hs:"Valter Nascimento (2026) | Companion to Eqs. (1)-(11) in Physical Review E | DOI: 10.5281/zenodo.25433850",
+    bl:"Português (PT-BR)", ls:"Sound Pressure Level", lf:"Stimulus Frequency", lm:"Visual Overlay & Efferent Loop",
+    c1:"Overlay: Active + Passive", c0:"Overlay: Active Only", m1:"MOC Loop: ON", m0:"MOC Loop: OFF",
+    th:"Click the hotspots on the ear diagram or tabs below to inspect Eqs. (1)-(11).",
+    ca:"1. Interactive Auditory Anatomy & Organ of Corti Zoom", cw:"2. 1D Basilar Membrane Traveling Wave (35 mm)", cs:"3. Meddis LSR Vesicle Pool q(t)/M_max & PSRI",
+    ml:["Peak Pressure:","r_eff / r_0:","MOC Gain:","Mean PSRI:"],
+    tb:["1. Canal (Eq. 3)","2. Tympanum","3. Ossicles","4. OHC Motor (Eqs. 1-7)","5. IHC, MOC & PSRI (Eqs. 8-11)"],
+    pins:["Canal","Tympanum","Ossicles","OHC Motor","IHC / MOC"],
     st:[
-      {t:"Outer & Middle Ear Input: Eq. (3)", f:"p_amp = p_ref * 10^(L_SPL / 20) * sqrt(2),  p_ref = 20 uPa", d:"Airborne sound vibrates the tympanic membrane and ossicles, applying peak pressure p_amp at the oval window (x = 0)."},
-      {t:"1D Fluid & Active Euler-Bernoulli Beam: Eqs. (5)-(7)", f:"f_CF(x) = A [10^(a_G(1 - x/L)) - k]  |  d2(dp)/dx2 - (2*rho/H(x)) d2y/dt2 = 0", d:"Greenwood map spans 20 kHz (base) to 50 Hz (apex, 35 mm) without apical truncation, propagating wave y(x,t)."},
-      {t:"Saturating OHC Amplifier: Eqs. (1), (2) & (4)", f:"r_eff(v) = r0 - r_act / [1 + (|v|/v_sat)^alpha],  S_min = 1/(1+alpha) = 0.222 dB/dB (alpha=3.5)", d:"OHCs inject cycle-by-cycle energy at low levels (sharp Q10) and saturate at high levels (>= 85 dB SPL)."},
-      {t:"MOC Efferent Feedback Loop: Eq. (10)", f:"g_MOC(t) = 1 / [1 + beta_MOC * R_avg(t)],  tau_MOC * dR_avg/dt = R_neural - R_avg (80 ms)", d:"Slow brainstem feedback attenuates r_act at 50 dB SPL, but is bypassed by OHC saturation at >= 85 dB SPL."},
-      {t:"IHC Boltzmann MET, Meddis Synapse & PSRI: Eqs. (8), (9) & (11)", f:"PSRI(x) = (1/T) integral_0^T [1 - q_LSR(x,t) / M_max] dt", d:"Direct BM displacement gates 2nd-order Boltzmann MET channels and 3-pool Meddis kinetics (q, c, w) with refractory periods."}
-    ],
-    lb:["Ear Canal","Tympanum","Ossicles","Coiled Cochlea (35 mm)","OHC Motor (alpha=3.5)","Auditory Nerve (LSR)","MOC Efferent Loop (80 ms)"]
+      {t:"Ear Canal (Eq. 3)", d:"Longitudinal acoustic wave in air (v = 343 m/s)", f:"p(x, t) = P0 * cos(k*x - w*t)", p:"Parameters: p_ref = 20 uPa | L_SPL = "},
+      {t:"Tympanic Membrane (Middle Ear)", d:"Acoustic-to-mechanical vibration coupling at the eardrum", f:"F_tm(t) = A_tm * p_in(t)", p:"Parameters: A_tm = 55 mm2 | Phase shift = 0 rad"},
+      {t:"Ossicular Chain (Malleus, Incus, Stapes)", d:"Impedance matching lever delivering peak pressure p_amp to oval window", f:"p_amp = p_ref * 10^(L_SPL / 20) * sqrt(2)", p:"Parameters: Lever ratio = 1.3 | Area ratio = 17:1"},
+      {t:"Saturating OHC Electromechanical Motor (Eqs. 1-7)", d:"1D long-wave fluid-beam (35 mm) with saturating damping r_eff(v)", f:"r_eff(v) = r0 - r_act / [1 + (|v|/v_sat)^alpha]", p:"Parameters: alpha = 3.5 | S_min = 0.222 dB/dB | L = 35 mm"},
+      {t:"IHC Ribbon Synapse, MOC Loop & PSRI (Eqs. 8-11)", d:"3-pool Meddis vesicle kinetics (q, c, w), refractory period & MOC feedback", f:"PSRI(x) = (1/T) integral_0^T [1 - q_LSR(x,t) / M_max] dt", p:"Parameters: tau_MOC = 80 ms | tau_abs = 0.75 ms | LSR fiber"}
+    ]
   },
   pt: {
-    ht:"Simulador Interativo: Mecanica Coclear Ativa Nao Linear & PSRI",
-    hs:"Valter Nascimento (2026) | Recurso complementar as Eqs. (1)-(11) da Tese e artigo na Physical Review E",
-    bl:"English (EN)", ls:"Nivel de Pressao Sonora", lf:"Frequencia do Estimulo", lm:"Regime & Alca Eferente",
-    c1:"Ativo + Passivo", c0:"Somente Ativo", m1:"Reflexo MOC: ON", m0:"Reflexo MOC: OFF",
-    th:"Clique em qualquer etapa ou aba abaixo para inspecionar as Eqs. (1)-(11).",
-    ca:"1. Via Auditiva & Equacoes Acopladas", cw:"2. Onda Viajante 1D na Membrana Basilar (35 mm)", cs:"3. Reservatorio Vesicular Livre q(t)/M_max & PSRI",
-    ml:["Pressao Pico","r_eff / r_0","Ganho MOC","PSRI Medio"],
-    tb:["Orelha Ext/Med (Eq. 3)","Fluido-Viga 1D (Eqs. 5-7)","Amplif. OHC (Eqs. 1,2,4)","Reflexo MOC (Eq. 10)","IHC-Meddis & PSRI (Eqs. 8,9,11)"],
+    ht:"Simulador Interativo: Mecânica Coclear Ativa Não Linear & Biomarcador PSRI",
+    hs:"Valter Nascimento (2026) | Material complementar às Eqs. (1)-(11) na Physical Review E | DOI: 10.5281/zenodo.25433850",
+    bl:"English (EN)", ls:"Nível de Pressão Sonora", lf:"Frequência do Estímulo", lm:"Sobreposição Visual & Alça Eferente",
+    c1:"Sobreposição: Ativo + Passivo", c0:"Sobreposição: Somente Ativo", m1:"Reflexo MOC: LIGADO", m0:"Reflexo MOC: DESLIGADO",
+    th:"Clique nos pontos do desenho anatômico ou nas abas abaixo para inspecionar as Eqs. (1)-(11).",
+    ca:"1. Anatomia Auditiva & Zoom Microscópico (OHC / IHC)", cw:"2. Onda Viajante 1D na Membrana Basilar (35 mm)", cs:"3. Reservatório Vesicular Livre q(t)/M_max & PSRI",
+    ml:["Pressão Pico:","r_eff / r_0:","Ganho MOC:","PSRI Médio:"],
+    tb:["1. Canal (Eq. 3)","2. Tímpano","3. Ossículos","4. Motor OHC (Eqs. 1-7)","5. IHC, MOC & PSRI (Eqs. 8-11)"],
+    pins:["Canal","Tímpano","Ossículos","Motor OHC","IHC / MOC"],
     st:[
-      {t:"Entrada Acustica Orelha Externa/Media: Eq. (3)", f:"p_amp = p_ref * 10^(L_SPL / 20) * sqrt(2),  p_ref = 20 uPa", d:"O som entra pelo canal auditivo, vibra o timpano e os ossiculos e aplica p_amp na janela oval (x = 0)."},
-      {t:"Fluido 1D & Viga Euler-Bernoulli Ativa: Eqs. (5)-(7)", f:"f_CF(x) = A [10^(a_G(1 - x/L)) - k]  |  d2(dp)/dx2 - (2*rho/H(x)) d2y/dt2 = 0", d:"Mapa de Greenwood de 20 kHz (base) ate 50 Hz (apice, 35 mm) sem truncamento, propagando a onda y(x,t)."},
-      {t:"Amplificador Saturante das OHCs: Eqs. (1), (2) & (4)", f:"r_eff(v) = r0 - r_act / [1 + (|v|/v_sat)^alpha],  S_min = 1/(1+alpha) = 0.222 dB/dB (alpha=3.5)", d:"As OHCs injetam energia em baixos niveis (alto Q10) e saturam em ruidos intensos (>= 85 dB SPL)."},
-      {t:"Alca Eferente Olivococlear Medial (MOC): Eq. (10)", f:"g_MOC(t) = 1 / [1 + beta_MOC * R_avg(t)],  tau_MOC * dR_avg/dt = R_neural - R_avg (80 ms)", d:"Controle lento atenua r_act em 50 dB SPL, mas e sobrepujado pela saturacao das OHCs em >= 85 dB SPL."},
-      {t:"Transducao IHC, Sinapse de Meddis & PSRI: Eqs. (8), (9) & (11)", f:"PSRI(x) = (1/T) integral_0^T [1 - q_LSR(x,t) / M_max] dt", d:"Deslocamento y(x,t) aciona canais MET de Boltzmann de 2a ordem e cinetica de Meddis (q, c, w) com periodo refratario."}
-    ],
-    lb:["Canal Auditivo","Timpano","Ossiculos","Coclea em Espiral (35 mm)","Motor OHC (alpha=3.5)","Nervo Auditivo (LSR)","Alca Eferente MOC (80 ms)"]
+      {t:"Canal do ouvido (Eq. 3)", d:"Onda acústica longitudinal no ar (v = 343 m/s)", f:"p(x, t) = P0 * cos(k*x - w*t)", p:"Parâmetros: p_ref = 20 uPa | L_SPL = "},
+      {t:"Membrana Timpânica (Orelha Média)", d:"Acoplamento acústico-mecânico da onda sonora no tímpano", f:"F_tm(t) = A_tm * p_in(t)", p:"Parâmetros: A_tm = 55 mm2 | Fase = 0 rad"},
+      {t:"Cadeia Ossicular (Martelo, Bigorna, Estribo)", d:"Casamento de impedância entregando p_amp na janela oval (x = 0)", f:"p_amp = p_ref * 10^(L_SPL / 20) * sqrt(2)", p:"Parâmetros: Alavanca = 1,3 | Razão de área = 17:1"},
+      {t:"Motor Eletromecânico Saturante das OHCs (Eqs. 1-7)", d:"Fluido-viga 1D (35 mm, Greenwood) com amortecimento saturante r_eff(v)", f:"r_eff(v) = r0 - r_act / [1 + (|v|/v_sat)^alpha]", p:"Parâmetros: alpha = 3,5 | S_min = 0,222 dB/dB | L = 35 mm"},
+      {t:"Sinapse IHC-Meddis, Reflexo MOC & PSRI (Eqs. 8-11)", d:"Cinética de 3 reservatórios (q, c, w), período refratário e alça MOC", f:"PSRI(x) = (1/T) integral_0^T [1 - q_LSR(x,t) / M_max] dt", p:"Parâmetros: tau_MOC = 80 ms | tau_abs = 0,75 ms | Fibra LSR"}
+    ]
   }
 };
+
+var spots = [{x:185,y:168},{x:282,y:168},{x:335,y:146},{x:657,y:85},{x:657,y:153}];
 
 function calc(){
   var p_amp = 20e-6 * Math.pow(10, spl/20) * Math.SQRT2;
   var x_cf = Math.max(0.5, Math.min(34.5, 35*(1 - Math.log10(Math.max(frq/165.4 + 0.88, 1))/2.1)));
+  var lam_cm = (34300 / frq).toFixed(1);
   var reff = 1 - 0.996 / (1 + Math.pow(Math.pow(10, (spl-66)/16), 1.75));
   var gain = 36.5 * (1 - reff);
   var q10 = 1.15 + 3.2 * (1 - reff);
@@ -172,15 +194,31 @@ function calc(){
   var psri_off = 0.745 + 0.084/(1 + Math.exp(-(spl-56)/9));
   var ben = moc ? (0.011 * Math.exp(-Math.pow((spl-48)/14, 2))) : 0;
   var psri = Math.min(0.829, psri_off - ben);
-  var qfin = 0.121 + 0.055*Math.exp(-(spl-30)/22) + (moc && spl<65 ? 0.008 : 0);
-  return {p_amp:p_amp, x_cf:x_cf, reff:reff, gain:gain, q10:q10, gmoc:gmoc, psri:psri, qfin:qfin};
+  var qfin_off = 0.121 + 0.055*Math.exp(-(spl-30)/22);
+  var qfin = qfin_off + (moc && spl<65 ? 0.008 : 0);
+  return {p_amp:p_amp, x_cf:x_cf, lam_cm:lam_cm, reff:reff, gain:gain, q10:q10, gmoc:gmoc, psri:psri, qfin:qfin, qfin_off:qfin_off};
 }
 
 function setS(v){ spl=v; document.getElementById('rs').value=v; [30,50,60,85,95].forEach(function(k){ document.getElementById('b'+k).classList.toggle('act', k===v); }); upd(); }
 function setF(f){ frq=f; document.getElementById('rf').value=Math.round(100*Math.log(f/50)/Math.log(400)); upd(); }
 function togC(){ cmp=!cmp; var b=document.getElementById('bc'); b.classList.toggle('act',cmp); b.textContent=cmp?D[lang].c1:D[lang].c0; }
 function togM(){ moc=!moc; var b=document.getElementById('bm'); b.classList.toggle('grn',moc); b.textContent=moc?D[lang].m1:D[lang].m0; upd(); }
-function sel(i){ st=i; for(var k=0;k<5;k++) document.getElementById('t'+k).classList.toggle('act',k===i); document.getElementById('et').textContent=D[lang].st[i].t; document.getElementById('ef').textContent=D[lang].st[i].f; document.getElementById('ed').textContent=D[lang].st[i].d; }
+function sel(i){ st=i; for(var k=0;k<5;k++) document.getElementById('t'+k).classList.toggle('act',k===i); updFooter(); }
+
+function updFooter(){
+  var p = calc(), s = D[lang].st[st];
+  document.getElementById('f-title').textContent = s.t;
+  document.getElementById('f-desc').textContent = s.d;
+  document.getElementById('f-eq').textContent = s.f;
+  var pstr = p.p_amp < 0.1 ? (p.p_amp*1000).toFixed(2) + ' mPa' : p.p_amp.toFixed(3) + ' Pa';
+  if(st===0) document.getElementById('f-sub').textContent = 'lambda = ' + p.lam_cm + ' cm | P0 = ' + pstr;
+  else if(st===1) document.getElementById('f-sub').textContent = 'f = ' + frq + ' Hz | P0 = ' + pstr;
+  else if(st===2) document.getElementById('f-sub').textContent = 'p_amp = ' + pstr + ' (' + spl + ' dB SPL)';
+  else if(st===3) document.getElementById('f-sub').textContent = 'x_CF = ' + p.x_cf.toFixed(1) + ' mm | Q10 = ' + p.q10.toFixed(2) + ' | Gain = +' + p.gain.toFixed(1) + ' dB';
+  else document.getElementById('f-sub').textContent = 'g_MOC = ' + p.gmoc.toFixed(4) + ' | PSRI = ' + p.psri.toFixed(4);
+  document.getElementById('ep').textContent = (st===0 ? s.p + spl + ' dB SPL | f = ' + frq + ' Hz' : s.p);
+}
+
 function togLang(){
   lang = lang==='en'?'pt':'en'; var t=D[lang];
   document.getElementById('ht').textContent=t.ht; document.getElementById('hs').textContent=t.hs; document.getElementById('bl').textContent=t.bl;
@@ -189,8 +227,9 @@ function togLang(){
   document.getElementById('th').textContent=t.th; document.getElementById('ca').textContent=t.ca; document.getElementById('cw').textContent=t.cw; document.getElementById('cs').textContent=t.cs;
   for(var k=0;k<4;k++) document.getElementById('m'+(k+1)+'l').textContent=t.ml[k];
   for(var k=0;k<5;k++) document.getElementById('t'+k).textContent=t.tb[k];
-  sel(st); upd();
+  upd();
 }
+
 function upd(){
   spl = +document.getElementById('rs').value;
   frq = Math.round(50*Math.pow(400, (+document.getElementById('rf').value)/100));
@@ -204,6 +243,7 @@ function upd(){
   document.getElementById('m3v').textContent = p.gmoc.toFixed(4);
   var m4 = document.getElementById('m4v'); m4.textContent = p.psri.toFixed(4);
   m4.style.color = p.psri >= 0.82 ? '#ef4444' : (p.psri >= 0.79 ? '#f59e0b' : '#22c55e');
+  updFooter();
   draw3(p);
 }
 
@@ -211,128 +251,22 @@ document.getElementById('c1').addEventListener('click', function(e){
   var r = e.target.getBoundingClientRect();
   var cx = (e.clientX - r.left) * (e.target.width / r.width);
   var cy = (e.clientY - r.top) * (e.target.height / r.height);
-  if(cy > 205) sel(3); else if(cx < 200) sel(0); else if(cx < 385) sel(1); else if(cy < 125) sel(2); else sel(4);
+  var best = 0, minD = 9999;
+  for(var i=0;i<spots.length;i++){
+    var d = Math.hypot(cx - spots[i].x, cy - spots[i].y);
+    if(d < minD){ minD = d; best = i; }
+  }
+  if(minD < 80) sel(best);
 });
 
 function draw1(p){
   var cv = document.getElementById('c1'), ctx = cv.getContext('2d'), W = cv.width, H = cv.height;
   ctx.clearRect(0, 0, W, H);
-  var hi = spl >= 85, col = hi ? '#ef4444' : (spl >= 65 ? '#f59e0b' : '#38bdf8');
-  var vib = ((spl - 20)/15) * Math.sin(ph * 2.5), lb = D[lang].lb;
-  var bxs = [[10,20,185,175],[202,20,178,175],[388,20,118,100],[240,205,380,52],[388,130,240,65]][st];
-  ctx.fillStyle = 'rgba(56,189,248,0.1)'; ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 1.5;
-  ctx.fillRect(bxs[0],bxs[1],bxs[2],bxs[3]); ctx.strokeRect(bxs[0],bxs[1],bxs[2],bxs[3]);
+  ctx.fillStyle = '#f8fafc'; ctx.fillRect(0, 0, W, H);
+  var vib = ((spl - 20)/18) * Math.sin(ph * 3), hi = spl >= 85;
 
-  ctx.strokeStyle = '#64748b'; ctx.lineWidth = 3; ctx.beginPath();
-  ctx.moveTo(18,82); ctx.lineTo(115,89); ctx.moveTo(18,142); ctx.lineTo(115,135); ctx.stroke();
-  ctx.strokeStyle = col; ctx.lineWidth = 2;
-  for(var i=0;i<3;i++){ var wx = 30 + ((ph*18 + i*25)%72); ctx.beginPath(); ctx.arc(wx, 112, 14, -0.6, 0.6); ctx.stroke(); }
-  ctx.strokeStyle = '#e2e8f0'; ctx.lineWidth = 3.5; ctx.beginPath();
-  ctx.moveTo(115,85); ctx.quadraticCurveTo(122+vib, 112, 115, 139); ctx.stroke();
-  ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 3; ctx.beginPath();
-  ctx.moveTo(118+vib,112); ctx.lineTo(145+vib*0.8,92); ctx.lineTo(165+vib*0.8,105); ctx.lineTo(186+vib*0.6,105); ctx.stroke();
-  ctx.fillStyle = '#38bdf8'; ctx.fillRect(186+vib*0.6, 95, 5, 20);
+  ctx.fillStyle = '#efeae6'; ctx.strokeStyle = '#d6cfc9'; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(270, 110); ctx.quadraticCurveTo(410, 40, 535, 95);
+  ctx.lineTo(535, 215); ctx.quadraticCurveTo(420, 250, 345, 222); ctx.lineTo(318, 260); ctx.lineTo(288, 250); ctx.lineTo(292, 195); ctx.closePath(); ctx.fill(); ctx.stroke();
 
-  var cx0 = 290, cy0 = 110; ctx.lineWidth = 12; ctx.strokeStyle = '#1e293b'; ctx.beginPath();
-  for(var t=0; t<=4.3*Math.PI; t+=0.1){
-    var r = 64*(1 - t/(4.8*Math.PI)), px = cx0 + r*Math.cos(t+Math.PI), py = cy0 + r*Math.sin(t+Math.PI);
-    if(t===0) ctx.moveTo(px,py); else ctx.lineTo(px,py);
-  }
-  ctx.stroke();
-  var tr = (p.x_cf/35)*4.2*Math.PI, rr = 64*(1 - tr/(4.8*Math.PI));
-  ctx.fillStyle = col; ctx.beginPath();
-  ctx.arc(cx0 + rr*Math.cos(tr+Math.PI), cy0 + rr*Math.sin(tr+Math.PI), 6.5 + 2*Math.sin(ph*3), 0, 2*Math.PI); ctx.fill();
-
-  ctx.fillStyle = hi ? 'rgba(239,68,68,0.2)' : 'rgba(34,197,94,0.2)';
-  ctx.strokeStyle = hi ? '#ef4444' : '#22c55e'; ctx.lineWidth = 2;
-  ctx.fillRect(400, 38, 94, 50); ctx.strokeRect(400, 38, 94, 50);
-  ctx.fillStyle = '#f8fafc'; ctx.font = 'bold 11px Arial'; ctx.fillText('OHC Motor', 415, 58);
-  ctx.font = '10px monospace'; ctx.fillStyle = hi ? '#fca5a5' : '#86efac';
-  ctx.fillText(hi ? 'SATURATED' : 'Gain +' + p.gain.toFixed(0) + 'dB', 412, 75);
-
-  ctx.fillStyle = 'rgba(168,85,247,0.2)'; ctx.strokeStyle = '#a855f7';
-  ctx.fillRect(400, 140, 90, 44); ctx.strokeRect(400, 140, 90, 44);
-  ctx.fillStyle = '#f8fafc'; ctx.font = 'bold 11px Arial'; ctx.fillText('IHC Ribbon', 414, 159);
-  ctx.font = '10px monospace'; ctx.fillText('q=' + (p.qfin*100).toFixed(0) + '%', 424, 175);
-
-  ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(490,162); ctx.lineTo(620,162); ctx.stroke();
-  var pc = hi ? 2 : 5; ctx.fillStyle = hi ? '#ef4444' : '#22c55e';
-  for(var k=0;k<pc;k++){ var px = 500 + ((ph*24 + k*(110/pc))%112); ctx.beginPath(); ctx.arc(px, 162, 4.5, 0, 2*Math.PI); ctx.fill(); }
-
-  ctx.strokeStyle = moc ? '#38bdf8' : '#475569'; ctx.setLineDash([5,4]); ctx.lineWidth = 2;
-  ctx.beginPath(); ctx.moveTo(585,172); ctx.lineTo(585,230); ctx.lineTo(445,230); ctx.lineTo(445,90); ctx.stroke(); ctx.setLineDash([]);
-
-  ctx.fillStyle = '#cbd5e1'; ctx.font = '11px Arial';
-  ctx.fillText(lb[0], 25, 70); ctx.fillText(lb[1], 85, 160); ctx.fillText(lb[2], 138, 70); ctx.fillText(lb[3], 225, 190);
-  ctx.fillText(lb[4], 395, 31); ctx.fillText(lb[5], 505, 150);
-  ctx.fillStyle = moc ? '#38bdf8' : '#64748b'; ctx.fillText(lb[6] + ' [g=' + p.gmoc.toFixed(3) + ']', 310, 248);
-}
-
-function draw2(p){
-  var cv = document.getElementById('c2'), ctx = cv.getContext('2d'), W = cv.width, H = cv.height;
-  ctx.clearRect(0, 0, W, H);
-  var pL = 40, pR = 16, pT = 18, pB = 24, pw = W-pL-pR, phh = H-pT-pB, my = pT+phh/2;
-  ctx.strokeStyle = '#334155'; ctx.lineWidth = 1; ctx.beginPath();
-  ctx.moveTo(pL,my); ctx.lineTo(W-pR,my); ctx.moveTo(pL,pT); ctx.lineTo(pL,H-pB); ctx.stroke();
-  ctx.fillStyle = '#94a3b8'; ctx.font = '10px monospace';
-  for(var m=0;m<=35;m+=5) ctx.fillText(m, pL+(m/35)*pw-5, H-7);
-  ctx.fillText('x (mm)', W-42, H-7);
-
-  var x0 = p.x_cf, sigA = 1.2 + 2.8*p.reff, ampA = 23 + (spl-30)*0.52;
-  if(cmp){
-    var ampP = 8 + (spl-30)*0.85, sigP = 4.6;
-    ctx.strokeStyle = 'rgba(148,163,184,0.45)'; ctx.setLineDash([4,4]); ctx.lineWidth = 1.5; ctx.beginPath();
-    for(var i=0;i<=220;i++){
-      var x = (i/220)*35, env = ampP*Math.exp(-Math.pow(x-x0,2)/(2*sigP*sigP))*Math.pow(x/Math.max(x0,1),0.4);
-      if(x > x0+2.5) env *= Math.exp(-(x-(x0+2.5))*0.9);
-       var px = pL+(x/35)*pw, py = my - env*Math.sin(1.8*x - ph*3);
-      if(i===0) ctx.moveTo(px,py); else ctx.lineTo(px,py);
-    }
-    ctx.stroke(); ctx.setLineDash([]);
-  }
-  var hi = spl >= 85; ctx.strokeStyle = hi ? '#ef4444' : '#38bdf8'; ctx.lineWidth = 2.2; ctx.beginPath();
-  for(var i=0;i<=220;i++){
-    var x = (i/220)*35, env = ampA*Math.exp(-Math.pow(x-x0,2)/(2*sigA*sigA))*Math.pow(x/Math.max(x0,1),0.5);
-    if(x > x0+1.8) env *= Math.exp(-(x-(x0+1.8))*1.35);
-    var px = pL+(x/35)*pw, py = my - env*Math.sin(2.3*x - ph*3);
-    if(i===0) ctx.moveTo(px,py); else ctx.lineTo(px,py);
-  }
-  ctx.stroke();
-  ctx.fillStyle = hi ? '#ef4444' : '#38bdf8'; ctx.fillText('-- Active (alpha=3.5)', pL+8, pT+10);
-  if(cmp){ ctx.fillStyle = '#94a3b8'; ctx.fillText('-- Passive Linear (Oliveira et al.)', pL+140, pT+10); }
-}
-
-function draw3(p){
-  var cv = document.getElementById('c3'), ctx = cv.getContext('2d'), W = cv.width, H = cv.height;
-  ctx.clearRect(0, 0, W, H);
-  var pL = 40, pT = 16, pw = 290, phh = 112;
-  ctx.strokeStyle = '#334155'; ctx.lineWidth = 1; ctx.beginPath();
-  ctx.moveTo(pL,pT); ctx.lineTo(pL,pT+phh); ctx.lineTo(pL+pw,pT+phh); ctx.stroke();
-  ctx.fillStyle = '#94a3b8'; ctx.font = '10px monospace';
-  ctx.fillText('1.0', 14, pT+6); ctx.fillText('0.5', 14, pT+phh/2); ctx.fillText('0.0', 14, pT+phh);
-  ctx.fillText('0 ms', pL, pT+phh+14); ctx.fillText('250 ms', pL+pw-34, pT+phh+14);
-
-  ctx.strokeStyle = spl >= 85 ? '#ef4444' : '#22c55e'; ctx.lineWidth = 2.4; ctx.beginPath();
-  for(var i=0;i<=100;i++){
-    var t = (i/100)*250, qt = p.qfin + (1-p.qfin)*Math.exp(-t/28);
-    var px = pL+(i/100)*pw, py = pT+phh*(1-qt);
-    if(i===0) ctx.moveTo(px,py); else ctx.lineTo(px,py);
-  }
-  ctx.stroke();
-
-  var bx = 370, by = 30, bw = 165, bh = 30;
-  ctx.fillStyle = '#cbd5e1'; ctx.font = 'bold 11px Arial'; ctx.fillText('PSRI Synaptic Risk Index', bx, by-10);
-  ctx.fillStyle = '#1e293b'; ctx.fillRect(bx, by, bw, bh);
-  ctx.fillStyle = p.psri >= 0.82 ? '#ef4444' : (p.psri >= 0.79 ? '#f59e0b' : '#22c55e');
-  ctx.fillRect(bx, by, bw*p.psri, bh);
-  ctx.strokeStyle = '#fff'; ctx.setLineDash([3,3]); ctx.beginPath(); ctx.moveTo(bx+bw*0.82, by-4); ctx.lineTo(bx+bw*0.82, by+bh+4); ctx.stroke(); ctx.setLineDash([]);
-  ctx.fillStyle = '#f8fafc'; ctx.font = 'bold 12px monospace'; ctx.fillText('PSRI = ' + p.psri.toFixed(4), bx+10, by+20);
-  ctx.fillStyle = '#94a3b8'; ctx.font = '10px Arial';
-  ctx.fillText(spl >= 85 ? (lang==='en'?'High depletion (OHC saturated)':'Alta deplecao (OHC saturada)') : (lang==='en'?'Moderate regime (MOC active)':'Regime moderado (MOC ativo)'), bx, by+bh+18);
-}
-
-function loop(){ ph += 0.06; var p = calc(); draw1(p); draw2(p); requestAnimationFrame(loop); }
-sel(0); upd(); loop();
-</script>
-</body>
-</html>
+  ctx.fillStyle = '#dfc3b6'; ctx.beginPath(); ctx.ellipse(348, 165, 58, 56, 0, 0, 2*Math.PI); ctx.fill();
