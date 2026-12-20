@@ -1,7 +1,7 @@
 # Active Nonlinear Multiscale Cochlear Mechanics & PSRI Simulator
 
 **Author:** Valter Nascimento (2026)  
-**Interactive Web Simulator:** https://github.io
+**Interactive Web Simulator:** https://valteraragao-max.github.io/cochlear-psri-simulator/
 
 ## Overview
 This repository hosts the interactive web simulator and computational routines accompanying our study on active nonlinear multiscale cochlear mechanics and the **Per-Synaptic Risk Index (PSRI)** (submitted to *Physical Review E* and Doctoral Thesis).
