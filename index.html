@@ -269,4 +269,167 @@ function draw1(p){
   ctx.beginPath(); ctx.moveTo(270, 110); ctx.quadraticCurveTo(410, 40, 535, 95);
   ctx.lineTo(535, 215); ctx.quadraticCurveTo(420, 250, 345, 222); ctx.lineTo(318, 260); ctx.lineTo(288, 250); ctx.lineTo(292, 195); ctx.closePath(); ctx.fill(); ctx.stroke();
 
-  ctx.fillStyle = '#dfc3b6'; ctx.beginPath(); ctx.ellipse(348, 165, 58, 56, 0, 0, 2*Math.PI); ctx.fill();
+
+ctx.fillStyle = '#dfc3b6'; ctx.beginPath(); ctx.ellipse(348, 165, 58, 56, 0, 0, 2*Math.PI); ctx.fill();
+  ctx.fillStyle = '#e7d5cb'; ctx.strokeStyle = '#cbb3a6'; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(98, 146); ctx.lineTo(278, 146); ctx.lineTo(290, 194); ctx.lineTo(98, 194); ctx.closePath(); ctx.fill(); ctx.stroke();
+
+  ctx.fillStyle = '#edd5c7'; ctx.strokeStyle = '#c89f8b'; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(82, 48); ctx.bezierCurveTo(15, 42, 10, 255, 82, 255);
+  ctx.bezierCurveTo(118, 255, 122, 196, 106, 184); ctx.bezierCurveTo(124, 150, 122, 55, 82, 48); ctx.fill(); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(80, 76); ctx.bezierCurveTo(42, 78, 40, 218, 80, 218); ctx.stroke();
+
+  ctx.strokeStyle = '#3b82f6'; ctx.lineWidth = 2.4;
+  for(var w=0; w<2; w++){ var r0 = 24 + ((ph*22 + w*22)%40); ctx.beginPath(); ctx.arc(28, 165, r0, -0.65, 0.65); ctx.stroke(); }
+  for(var i=0; i<5; i++){ var wx = 120 + ((ph*26 + i*30)%155); ctx.beginPath(); ctx.arc(wx - 10, 170, 20, -0.45, 0.45); ctx.stroke(); }
+
+  ctx.strokeStyle = '#0d9488'; ctx.lineWidth = 5; ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.moveTo(276, 144); ctx.quadraticCurveTo(285 + vib, 169, 291, 194); ctx.stroke();
+
+  ctx.strokeStyle = '#c2410c'; ctx.lineWidth = 3.2;
+  ctx.beginPath();
+  ctx.moveTo(283 + vib, 168); ctx.lineTo(312 + vib*0.8, 138); ctx.arc(312 + vib*0.8, 138, 6, 0, 2*Math.PI);
+  ctx.moveTo(318 + vib*0.8, 138); ctx.lineTo(344 + vib*0.7, 140); ctx.lineTo(346 + vib*0.6, 162);
+  ctx.lineTo(370 + vib*0.5, 162); ctx.lineTo(400 + vib*0.4, 155); ctx.lineTo(400 + vib*0.4, 170); ctx.lineTo(370 + vib*0.5, 162);
+  ctx.stroke();
+
+  ctx.strokeStyle = '#c4b5fd'; ctx.lineWidth = 6;
+  ctx.beginPath(); ctx.arc(452, 106, 21, Math.PI*0.9, Math.PI*2.1); ctx.stroke();
+  ctx.beginPath(); ctx.arc(482, 116, 18, Math.PI*1.1, Math.PI*2.3); ctx.stroke();
+
+  var cx0 = 468, cy0 = 172;
+  ctx.strokeStyle = '#a78bfa'; ctx.lineWidth = 14;
+  ctx.beginPath();
+  for(var t=0; t<=4.4*Math.PI; t+=0.1){
+    var r = 55*(1 - t/(4.9*Math.PI)), px = cx0 + r*Math.cos(t+Math.PI), py = cy0 + r*Math.sin(t+Math.PI);
+    if(t===0) ctx.moveTo(px,py); else ctx.lineTo(px,py);
+  }
+  ctx.stroke();
+  ctx.strokeStyle = '#ddd6fe'; ctx.lineWidth = 3.5; ctx.stroke();
+
+  var tr = (p.x_cf/35)*4.2*Math.PI, rr = 55*(1 - tr/(4.9*Math.PI));
+  var rx = cx0 + rr*Math.cos(tr+Math.PI), ry = cy0 + rr*Math.sin(tr+Math.PI);
+  ctx.fillStyle = hi ? '#ef4444' : '#7c3aed';
+  ctx.beginPath(); ctx.arc(rx, ry, 6 + 2*Math.sin(ph*3), 0, 2*Math.PI); ctx.fill();
+
+  ctx.strokeStyle = '#94a3b8'; ctx.setLineDash([4,3]); ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.moveTo(rx, ry); ctx.lineTo(568, 42); ctx.moveTo(rx, ry); ctx.lineTo(568, 202); ctx.stroke(); ctx.setLineDash([]);
+
+  ctx.fillStyle = '#ffffff'; ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 1.5;
+  ctx.fillRect(568, 34, 178, 174); ctx.strokeRect(568, 34, 178, 174);
+  ctx.fillStyle = '#475569'; ctx.font = 'bold 10px Arial'; ctx.fillText('ORGAN OF CORTI (ZOOM)', 588, 49);
+
+  ctx.fillStyle = hi ? '#fee2e2' : '#dcfce7'; ctx.strokeStyle = hi ? '#ef4444' : '#16a34a'; ctx.lineWidth = 1.8;
+  ctx.fillRect(580, 58, 154, 54); ctx.strokeRect(580, 58, 154, 54);
+  ctx.fillStyle = '#0f172a'; ctx.font = 'bold 11px Arial'; ctx.fillText('OHC Motor (alpha=3.5)', 590, 76);
+  ctx.font = 'bold 11px monospace'; ctx.fillStyle = hi ? '#dc2626' : '#15803d';
+  ctx.fillText(hi ? 'SATURATED (r_eff->r0)' : 'ACTIVE Gain +' + p.gain.toFixed(0) + ' dB', 590, 96);
+
+  ctx.fillStyle = '#f3e8ff'; ctx.strokeStyle = '#9333ea';
+  ctx.fillRect(580, 126, 154, 54); ctx.strokeRect(580, 126, 154, 54);
+  ctx.fillStyle = '#0f172a'; ctx.font = 'bold 11px Arial'; ctx.fillText('IHC Ribbon (Meddis)', 590, 144);
+  ctx.font = 'bold 11px monospace'; ctx.fillStyle = '#6b21a8';
+  ctx.fillText('Free Pool q = ' + (p.qfin*100).toFixed(1) + '%', 590, 164);
+
+  ctx.strokeStyle = '#10b981'; ctx.lineWidth = 4;
+  ctx.beginPath(); ctx.moveTo(657, 180); ctx.lineTo(657, 232); ctx.stroke();
+  var pc = hi ? 2 : 4; ctx.fillStyle = hi ? '#ef4444' : '#059669';
+  for(var k=0; k<pc; k++){ var py = 185 + ((ph*22 + k*(45/pc))%45); ctx.beginPath(); ctx.arc(657, py, 4, 0, 2*Math.PI); ctx.fill(); }
+
+  ctx.strokeStyle = moc ? '#2563eb' : '#94a3b8'; ctx.setLineDash([6,4]); ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(657, 232); ctx.lineTo(657, 272); ctx.lineTo(468, 272); ctx.lineTo(468, 230); ctx.stroke(); ctx.setLineDash([]);
+  ctx.fillStyle = moc ? '#1d4ed8' : '#64748b'; ctx.font = 'bold 11px Arial';
+  ctx.fillText('MOC Efferent Loop (80 ms) [g=' + p.gmoc.toFixed(3) + ']', 450, 290);
+
+  for(var i=0; i<spots.length; i++){
+    var sp = spots[i], isSel = (i === st);
+    ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(sp.x, sp.y, isSel ? 8.5 : 6.5, 0, 2*Math.PI); ctx.fill();
+    ctx.fillStyle = isSel ? '#2563eb' : '#0f172a'; ctx.beginPath(); ctx.arc(sp.x, sp.y, isSel ? 5 : 3.5, 0, 2*Math.PI); ctx.fill();
+    if(isSel){
+      var lbl = D[lang].pins[i]; ctx.font = 'bold 11px Arial'; var tw = ctx.measureText(lbl).width + 14;
+      ctx.fillStyle = '#ffffff'; ctx.strokeStyle = '#2563eb'; ctx.lineWidth = 1.5;
+      ctx.fillRect(sp.x - tw/2, sp.y - 31, tw, 20); ctx.strokeRect(sp.x - tw/2, sp.y - 31, tw, 20);
+      ctx.fillStyle = '#0f172a'; ctx.fillText(lbl, sp.x - tw/2 + 7, sp.y - 17);
+    }
+  }
+}
+
+function draw2(p){
+  var cv = document.getElementById('c2'), ctx = cv.getContext('2d'), W = cv.width, H = cv.height;
+  ctx.clearRect(0, 0, W, H);
+  var pL = 40, pR = 16, pT = 20, pB = 24, pw = W-pL-pR, phh = H-pT-pB, my = pT+phh/2;
+  ctx.strokeStyle = '#334155'; ctx.lineWidth = 1; ctx.beginPath();
+  ctx.moveTo(pL,my); ctx.lineTo(W-pR,my); ctx.moveTo(pL,pT); ctx.lineTo(pL,H-pB); ctx.stroke();
+  ctx.fillStyle = '#94a3b8'; ctx.font = '10px monospace';
+  for(var m=0;m<=35;m+=5) ctx.fillText(m, pL+(m/35)*pw-5, H-7);
+  ctx.fillText('x (mm)', W-42, H-7);
+
+  var x0 = p.x_cf, sigA = 1.2 + 2.8*p.reff, ampA = 24 + (spl-30)*0.54;
+  if(cmp){
+    var ampP = 8 + (spl-30)*0.88, sigP = 4.6;
+    ctx.strokeStyle = 'rgba(148,163,184,0.5)'; ctx.setLineDash([4,4]); ctx.lineWidth = 1.5; ctx.beginPath();
+    for(var i=0;i<=220;i++){
+      var x = (i/220)*35, env = ampP*Math.exp(-Math.pow(x-x0,2)/(2*sigP*sigP))*Math.pow(x/Math.max(x0,1),0.4);
+      if(x > x0+2.5) env *= Math.exp(-(x-(x0+2.5))*0.9);
+      var px = pL+(x/35)*pw, py = my - env*Math.sin(1.8*x - ph*3);
+      if(i===0) ctx.moveTo(px,py); else ctx.lineTo(px,py);
+    }
+    ctx.stroke(); ctx.setLineDash([]);
+  }
+  var hi = spl >= 85; ctx.strokeStyle = hi ? '#ef4444' : '#38bdf8'; ctx.lineWidth = 2.2; ctx.beginPath();
+  for(var i=0;i<=220;i++){
+    var x = (i/220)*35, env = ampA*Math.exp(-Math.pow(x-x0,2)/(2*sigA*sigA))*Math.pow(x/Math.max(x0,1),0.5);
+    if(x > x0+1.8) env *= Math.exp(-(x-(x0+1.8))*1.35);
+    var px = pL+(x/35)*pw, py = my - env*Math.sin(2.3*x - ph*3);
+    if(i===0) ctx.moveTo(px,py); else ctx.lineTo(px,py);
+  }
+  ctx.stroke();
+  ctx.fillStyle = hi ? '#ef4444' : '#38bdf8'; ctx.fillText('-- Active (alpha=3.5)', pL+8, pT+10);
+  if(cmp){ ctx.fillStyle = '#94a3b8'; ctx.fillText('-- Passive Linear (Oliveira et al.)', pL+145, pT+10); }
+}
+
+function draw3(p){
+  var cv = document.getElementById('c3'), ctx = cv.getContext('2d'), W = cv.width, H = cv.height;
+  ctx.clearRect(0, 0, W, H);
+  var pL = 40, pT = 18, pw = 290, phh = 122;
+  ctx.strokeStyle = '#334155'; ctx.lineWidth = 1; ctx.beginPath();
+  ctx.moveTo(pL,pT); ctx.lineTo(pL,pT+phh); ctx.lineTo(pL+pw,pT+phh); ctx.stroke();
+  ctx.fillStyle = '#94a3b8'; ctx.font = '10px monospace';
+  ctx.fillText('1.0', 14, pT+6); ctx.fillText('0.5', 14, pT+phh/2); ctx.fillText('0.0', 14, pT+phh);
+  ctx.fillText('0 ms', pL, pT+phh+14); ctx.fillText('250 ms', pL+pw-34, pT+phh+14);
+
+  if(moc && cmp){
+    ctx.strokeStyle = 'rgba(148,163,184,0.5)'; ctx.setLineDash([4,4]); ctx.lineWidth = 1.5; ctx.beginPath();
+    for(var i=0;i<=100;i++){
+      var t = (i/100)*250, qt0 = p.qfin_off + (1-p.qfin_off)*Math.exp(-t/28);
+      var px = pL+(i/100)*pw, py = pT+phh*(1-qt0);
+      if(i===0) ctx.moveTo(px,py); else ctx.lineTo(px,py);
+    }
+    ctx.stroke(); ctx.setLineDash([]);
+  }
+
+  ctx.strokeStyle = spl >= 85 ? '#ef4444' : '#22c55e'; ctx.lineWidth = 2.4; ctx.beginPath();
+  for(var i=0;i<=100;i++){
+    var t = (i/100)*250, qt = p.qfin + (1-p.qfin)*Math.exp(-t/28);
+    var px = pL+(i/100)*pw, py = pT+phh*(1-qt);
+    if(i===0) ctx.moveTo(px,py); else ctx.lineTo(px,py);
+  }
+  ctx.stroke();
+
+  var bx = 365, by = 34, bw = 175, bh = 30;
+  ctx.fillStyle = '#cbd5e1'; ctx.font = 'bold 11px Arial'; ctx.fillText('PSRI Synaptic Risk Index', bx, by-10);
+  ctx.fillStyle = '#1e293b'; ctx.fillRect(bx, by, bw, bh);
+  ctx.fillStyle = p.psri >= 0.82 ? '#ef4444' : (p.psri >= 0.79 ? '#f59e0b' : '#22c55e');
+  ctx.fillRect(bx, by, bw*p.psri, bh);
+  ctx.strokeStyle = '#ffffff'; ctx.setLineDash([3,3]); ctx.beginPath();
+  ctx.moveTo(bx+bw*0.82, by-4); ctx.lineTo(bx+bw*0.82, by+bh+4); ctx.stroke(); ctx.setLineDash([]);
+  ctx.fillStyle = '#f8fafc'; ctx.font = 'bold 12px monospace'; ctx.fillText('PSRI = ' + p.psri.toFixed(4), bx+12, by+20);
+  ctx.fillStyle = '#94a3b8'; ctx.font = '10px Arial';
+  ctx.fillText(spl >= 85 ? (lang==='en'?'High depletion (OHC saturated)':'Alta depleção (OHC saturada)') : (lang==='en'?'Moderate regime (MOC active)':'Regime moderado (MOC ativo)'), bx, by+bh+18);
+}
+
+function loop(){ ph += 0.06; var p = calc(); draw1(p); draw2(p); requestAnimationFrame(loop); }
+sel(0); upd(); loop();
+</script>
+</body>
+</html>
