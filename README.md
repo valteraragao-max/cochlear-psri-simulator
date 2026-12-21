@@ -14,7 +14,7 @@ This repository hosts the interactive web simulator and computational routines a
 5. **Per-Synaptic Risk Index (Eq. 11):** Dimensionless metabolic biomarker quantifying free vesicle depletion in low-spontaneous-rate (LSR) auditory nerve fibers.
 ## Computational Scripts & Figure Reproduction
 
-The Python script `cochlear_mechanics_scripts_corrected-v4.py` reproduces all numerical simulations (Stages 1–3 and paired 1D harmonic-balance recalibration) and generates high-resolution figures (`fig1_en.png` to `fig4_en.png`) reported in the manuscript.
+The Python script `cochlear_mechanics_model.py` reproduces all numerical simulations (Stages 1–3 and paired 1D harmonic-balance recalibration) and generates high-resolution figures (`fig1_en.png` to `fig4_en.png`) reported in the manuscript.
 
 ### Dependencies
 - Python 3.9+
@@ -23,5 +23,5 @@ The Python script `cochlear_mechanics_scripts_corrected-v4.py` reproduces all nu
 ### How to Run
 ```bash
 pip install numpy scipy matplotlib
-python cochlear_mechanics_scripts_corrected-v4.py
+python cochlear_mechanics_model.py
 ```
