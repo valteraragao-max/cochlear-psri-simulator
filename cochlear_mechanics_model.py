@@ -21,6 +21,8 @@ plt.rcParams.update({
     "grid.color": "#CBD5E1",
     "grid.linestyle": "-",
     "grid.linewidth": 0.5,
+    "pdf.fonttype": 42,
+    "ps.fonttype": 42,
 })
 
 # ==============================================================================
@@ -281,8 +283,8 @@ def run_stage_2(N=80, f_stim=4000.0, L_spl=60.0, t_end=4.0e-3, dt=2.0e-6):
 # ==============================================================================
 # STAGE 3 — MOC EFFERENT REFLEX AND PSRI BIOMARKER (Eqs. 10–11)
 # ==============================================================================
-def simulate_moc_psri(L_spl_dB, T_dur=0.250, dt=5.0e-5, moc_on=True,
-                      tau_moc=0.080, beta_moc=0.0045,
+def simulate_moc_psri(L_spl_dB, k_scale=637.5, R_gain=4.13, T_dur=0.250, dt=5.0e-5,
+                      moc_on=True, tau_moc=0.080, beta_moc=0.0045,
                       M_max=1.0, y_m=5.05, l_m=2500.0, r_m=6580.0, x_m=66.31,
                       tau_abs=0.75e-3, tau_rel=0.80e-3, c_rel=0.5):
     n_steps = int(T_dur / dt)
@@ -298,7 +300,7 @@ def simulate_moc_psri(L_spl_dB, T_dur=0.250, dt=5.0e-5, moc_on=True,
         g_moc = 1.0 / (1.0 + beta_moc * R_bar) if moc_on else 1.0
         drive_eff = p_amp * (1.0 / (1.0 + 0.05 * p_amp)) * g_moc
         u_nm = 25.0 * (drive_eff / (drive_eff + 0.005)) + 5.0
-        k_perm = 25.0 * (boltzmann_met(u_nm) / 12.0)
+        k_perm = k_scale * (boltzmann_met(u_nm) / 12.0)
 
         dq = (y_m * (M_max - q) + x_m * w - k_perm * q) * dt
         dc = (k_perm * q - l_m * c - r_m * c) * dt
@@ -307,7 +309,7 @@ def simulate_moc_psri(L_spl_dB, T_dur=0.250, dt=5.0e-5, moc_on=True,
         c = max(c + dc, 0.0)
         w = max(w + dw, 0.0)
 
-        R_sin = l_m * c
+        R_sin = R_gain * l_m * c
         R_neural = (R_sin / (1.0 + tau_abs * R_sin)) * (1.0 - c_rel * np.exp(-(t + 1e-4) / tau_rel))
         R_bar = max(R_bar + ((R_neural - R_bar) / tau_moc) * dt, 0.0)
         g_hist[i] = g_moc
@@ -325,59 +327,75 @@ def run_stage_3():
     for L in levels:
         t_ms, _, qf, _, po = simulate_moc_psri(L, moc_on=False)
         _, g_on, qn, rn, pn = simulate_moc_psri(L, moc_on=True)
-        psri_off.append(po); psri_on.append(pn)
+        psri_off.append(po)
+        psri_on.append(pn)
         data_off[L] = (t_ms, qf)
         data_on[L] = (t_ms, g_on, qn, rn)
-        print(f"[Stage 3] {L:2d} dB | g_MOC={g_on[-1]:.4f} | PSRI_OFF={po:.4f} | PSRI_ON={pn:.4f} | R={rn[-1]:.2f} sp/s")
+        print(f"[Stage 3] {L:2d} dB | g_MOC={g_on[-1]:.4f} | q_OFF={qf[-1]:.4f} | "
+              f"q_ON={qn[-1]:.4f} | PSRI_OFF={po:.4f} | PSRI_ON={pn:.4f} | "
+              f"Final_PSRI_ON={1-qn[-1]:.4f} | R={rn[-1]:.2f} sp/s")
 
     t_ms = data_on[65][0]
     g65, g85 = data_on[65][1], data_on[85][1]
     q65_off, q65_on = data_off[65][1], data_on[65][2]
     q85_off, q85_on = data_off[85][1], data_on[85][2]
 
+    # Okabe-Ito colorblind-safe palette
+    c_65 = "#0072B2"
+    c_85 = "#D55E00"
+    c_ref = "#334155"
+    c_off_bar = "#CBD5E1"
+    c_on_bar = "#0072B2"
+
     fig, axes = plt.subplots(1, 3, figsize=(15.0, 4.4), dpi=300)
-    fig.suptitle("MOC Efferent Reflex and PSRI Biomarker Across Sound Levels (4 kHz, 250 ms)",
-                 fontsize=11.5, fontweight="bold")
 
-    axes[0].plot(t_ms, g65, color="#15803D", lw=2.0, label=f"65 dB SPL ($g_{{final}}$ = {g65[-1]:.3f})")
-    axes[0].plot(t_ms, g85, color="#1E3A8A", lw=2.0, label=f"85 dB SPL ($g_{{final}}$ = {g85[-1]:.3f})")
-    axes[0].axhline(1.0, ls="--", color="#64748B", lw=1.4, label="MOC Off (g = 1.000)")
-    axes[0].set_title("A. Efferent Attenuation $g_{MOC}(t)$", fontweight="bold", fontsize=10.5)
-    axes[0].set_xlabel("Time (ms)")
-    axes[0].set_ylabel("Efferent Gain $g_{MOC}$")
-    axes[0].set_ylim(0.85, 1.03)
-    axes[0].grid(True, alpha=0.35)
-    axes[0].legend(fontsize=7.8)
+    ax = axes[0]
+    ax.plot(t_ms, g65, "-", color=c_65, lw=2.1, label=f"65 dB SPL ($g_{{final}}$ = {g65[-1]:.3f})")
+    ax.plot(t_ms, g85, "-.", color=c_85, lw=2.1, label=f"85 dB SPL ($g_{{final}}$ = {g85[-1]:.3f})")
+    ax.axhline(1.0, ls="--", color=c_ref, lw=1.4, label="MOC OFF ($g_{MOC}$ = 1.000)")
+    ax.set_title("(a) Efferent Attenuation $g_{MOC}(t)$", fontweight="bold", fontsize=10.5)
+    ax.set_xlabel("Time (ms)")
+    ax.set_ylabel("Efferent Gain $g_{MOC}$")
+    ax.set_ylim(0.88, 1.02)
+    ax.grid(True, alpha=0.35)
+    ax.legend(fontsize=8.0, loc="center right", bbox_to_anchor=(0.98, 0.72), frameon=True, facecolor="white", framealpha=0.95)
 
-    # Plot solid MOC ON curves first and dashed MOC OFF curves on top (higher zorder)
-    # so overlapping dashed trajectories remain visible across the entire time window.
-    axes[1].plot(t_ms, q65_on, "-", color="#15803D", lw=2.2, zorder=2, label=f"65 dB MOC ON ({q65_on[-1]:.3f})")
-    axes[1].plot(t_ms, q65_off, "--", color="#86EFAC", lw=1.5, dashes=(5, 4), zorder=3, label=f"65 dB MOC OFF ({q65_off[-1]:.3f})")
-    axes[1].plot(t_ms, q85_on, "-", color="#B91C1C", lw=2.2, zorder=2, label=f"85 dB MOC ON ({q85_on[-1]:.3f})")
-    axes[1].plot(t_ms, q85_off, "--", color="#FCA5A5", lw=1.5, dashes=(5, 4), zorder=3, label=f"85 dB MOC OFF ({q85_off[-1]:.3f})")
-    axes[1].set_title("B. Free Vesicular Pool $q(t)/M_{max}$", fontweight="bold", fontsize=10.5)
-    axes[1].set_xlabel("Time (ms)")
-    axes[1].set_ylabel("Free Fraction ($q / M_{max}$)")
-    axes[1].grid(True, alpha=0.35)
-    axes[1].legend(fontsize=7.8)
+    ax = axes[1]
+    ax.plot(t_ms, q65_on, "-", color=c_65, lw=2.1, zorder=2, label=f"65 dB MOC ON ({q65_on[-1]:.3f})")
+    ax.plot(t_ms, q65_off, "--", color=c_65, lw=1.5, dashes=(5, 3), zorder=3, label=f"65 dB MOC OFF ({q65_off[-1]:.3f})")
+    ax.plot(t_ms, q85_on, "-.", color=c_85, lw=2.1, zorder=2, label=f"85 dB MOC ON ({q85_on[-1]:.3f})")
+    ax.plot(t_ms, q85_off, ":", color=c_85, lw=1.8, zorder=3, label=f"85 dB MOC OFF ({q85_off[-1]:.3f})")
+    ax.set_title("(b) Free Vesicular Pool $q(t)/M_{max}$", fontweight="bold", fontsize=10.5)
+    ax.set_xlabel("Time (ms)")
+    ax.set_ylabel("Free Fraction ($q / M_{max}$)")
+    ax.set_ylim(0.05, 1.05)
+    ax.grid(True, alpha=0.35)
+    ax.legend(fontsize=8.0, loc="upper right")
 
+    ax = axes[2]
     idx = np.arange(len(levels))
     w = 0.36
-    axes[2].bar(idx - w / 2, psri_off, width=w, color="#94A3B8", edgecolor="#475569", label="MOC OFF")
-    axes[2].bar(idx + w / 2, psri_on, width=w, color="#1B365D", edgecolor="#0F172A", label="MOC ON")
-    for i, val in enumerate(psri_on):
-        axes[2].text(idx[i] + w / 2, val + 0.0025, f"{val:.3f}", ha="center", fontsize=7.6, color="#1B365D")
-    axes[2].set_title("C. Synaptic Risk Index (Mean PSRI)", fontweight="bold", fontsize=10.5)
-    axes[2].set_xticks(idx)
-    axes[2].set_xticklabels([f"{L} dB" for L in levels])
-    axes[2].set_xlabel("Input Level (dB SPL)")
-    axes[2].set_ylabel("PSRI (dimensionless, zoomed 0.70–0.85)")
-    axes[2].set_ylim(0.70, 0.85)
-    axes[2].grid(axis="y", alpha=0.35)
-    axes[2].legend(fontsize=7.8)
+    ax.bar(idx - w / 2, psri_off, width=w, color=c_off_bar, edgecolor="#475569",
+           linewidth=0.8, hatch="//", label="MOC OFF")
+    ax.bar(idx + w / 2, psri_on, width=w, color=c_on_bar, edgecolor="#0F172A",
+           linewidth=0.8, label="MOC ON")
+    for i in range(len(levels)):
+        ax.text(idx[i] - w / 2, psri_off[i] + 0.004, f"{psri_off[i]:.3f}",
+                ha="center", va="bottom", fontsize=7.0, color="#334155")
+        ax.text(idx[i] + w / 2, psri_on[i] + 0.004, f"{psri_on[i]:.3f}",
+                ha="center", va="bottom", fontsize=7.0, fontweight="bold", color="#004C78")
+    ax.set_title("(c) Synaptic Risk Index (Mean PSRI)", fontweight="bold", fontsize=10.5)
+    ax.set_xticks(idx)
+    ax.set_xticklabels([f"{L} dB" for L in levels])
+    ax.set_xlabel("Input Level (dB SPL)")
+    ax.set_ylabel("PSRI (dimensionless, zoomed 0.65–0.90)")
+    ax.set_ylim(0.65, 0.90)
+    ax.grid(axis="y", alpha=0.35)
+    ax.legend(fontsize=8.0, loc="upper left")
 
-    plt.tight_layout(rect=[0, 0, 1, 0.93])
-    plt.savefig("fig3_en.png", dpi=300, facecolor="white")
+    plt.tight_layout()
+    plt.savefig("fig3_v3.pdf", facecolor="white", bbox_inches="tight")
+    plt.savefig("fig3_v3_en.png", dpi=600, facecolor="white", bbox_inches="tight")
     plt.close(fig)
 
 
@@ -470,8 +488,7 @@ def run_stage_4(N=200, n_freqs=90):
           f"min={diff_db[win].min():.2f} dB | max={diff_db[win].max():.2f} dB")
 
     fig, axes = plt.subplots(2, 2, figsize=(13.2, 9.2), dpi=300)
-    fig.suptitle("Paired 1D Validation: Active Line (α = 3.5; $r_{act}/r_0$ = 0.992) vs. Oliveira et al. (2026)",
-                 fontsize=12.0, fontweight="bold")
+    # fig.suptitle removed for PRE compliance
 
     ax = axes[0, 0]
     ax.plot(x_mm, y85_act_db, "-", color="#DC2626", lw=2.0, label="Active 85 dB SPL (NOISY)")
@@ -515,7 +532,7 @@ def run_stage_4(N=200, n_freqs=90):
     ax.grid(True, alpha=0.35)
     ax.legend(fontsize=8)
 
-    plt.tight_layout(rect=[0, 0, 1, 0.95])
+    plt.tight_layout()
     plt.savefig("fig4_en.png", dpi=300, facecolor="white")
     plt.close(fig)
 
@@ -526,3 +543,4 @@ if __name__ == "__main__":
     run_stage_3()
     run_stage_4()
     print("All 4 English figures generated successfully: fig1_en.png .. fig4_en.png")
+
